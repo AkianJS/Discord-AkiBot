@@ -59,7 +59,7 @@ brew install ffmpeg
 ### 3. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/Discord-AkiBot.git
+git clone https://github.com/AkianJS/Discord-AkiBot.git
 cd Discord-AkiBot
 ```
 

@@ -13,12 +13,23 @@ function formatDuration(seconds) {
   return `${mins}:${secs.toString().padStart(2, '0')}`;
 }
 
+const disconnectTimers = new Map();
+
+function clearDisconnectTimer(guildId) {
+  const timer = disconnectTimers.get(guildId);
+  if (timer) {
+    clearTimeout(timer);
+    disconnectTimers.delete(guildId);
+  }
+}
+
 function registerEvents(distube) {
   distube.on('debug', (message) => {
     console.log(`[DisTube Debug] ${message}`);
   });
 
   distube.on('playSong', (queue, song) => {
+    clearDisconnectTimer(queue.id);
     console.log(`[Event] playSong: ${song.name}`);
     const embed = new EmbedBuilder()
       .setColor(COLORS.PLAYING)
@@ -65,11 +76,18 @@ function registerEvents(distube) {
 
   distube.on('finish', (queue) => {
     const embed = new EmbedBuilder()
-      .setColor(COLORS.ERROR)
+      .setColor(COLORS.WARNING)
       .setTitle('Queue Finished')
-      .setDescription('No more songs in the queue. Leaving voice channel.');
+      .setDescription('No more songs in the queue. Leaving voice channel in 30 seconds.');
 
     queue.textChannel?.send({ embeds: [embed] }).catch(() => {});
+
+    clearDisconnectTimer(queue.id);
+    const timer = setTimeout(() => {
+      disconnectTimers.delete(queue.id);
+      distube.voices.leave(queue.id);
+    }, 30_000);
+    disconnectTimers.set(queue.id, timer);
   });
 
   distube.on('error', (error, queue, song) => {
@@ -83,6 +101,7 @@ function registerEvents(distube) {
   });
 
   distube.on('disconnect', (queue) => {
+    clearDisconnectTimer(queue.id);
     console.log(`Disconnected from voice in guild ${queue.id}`);
   });
 }
