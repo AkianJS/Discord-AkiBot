@@ -1,0 +1,57 @@
+diff --git a/node_modules/@distube/yt-dlp/dist/index.js b/node_modules/@distube/yt-dlp/dist/index.js
+index b17b126..c1e18a7 100644
+--- a/node_modules/@distube/yt-dlp/dist/index.js
++++ b/node_modules/@distube/yt-dlp/dist/index.js
+@@ -78,7 +78,8 @@ var json = /* @__PURE__ */ __name((url, flags, options) => {
+       output += chunk;
+     });
+     process2.stderr?.on("data", (chunk) => {
+-      output += chunk;
++      // Don't mix stderr into output - it breaks JSON parsing
++      console.warn(`[yt-dlp stderr] ${chunk}`);
+     });
+     process2.on("close", (code) => {
+       if (code === 0) resolve(JSON.parse(output));
+@@ -143,8 +144,8 @@ var YtDlpPlugin = class extends import_distube.PlayableExtractorPlugin {
+   async resolve(url, options) {
+     const info = await json(url, {
+       dumpSingleJson: true,
++      flatPlaylist: true,
+       noWarnings: true,
+-      noCallHome: true,
+       preferFreeFormats: true,
+       skipDownload: true,
+       simulate: true
+@@ -174,7 +175,7 @@ var YtDlpPlugin = class extends import_distube.PlayableExtractorPlugin {
+     const info = await json(song.url, {
+       dumpSingleJson: true,
+       noWarnings: true,
+-      noCallHome: true,
++      noPlaylist: true,
+       preferFreeFormats: true,
+       skipDownload: true,
+       simulate: true,
+@@ -194,17 +195,18 @@ var YtDlpSong = class extends import_distube.Song {
+     __name(this, "YtDlpSong");
+   }
+   constructor(plugin, info, options = {}) {
++    const videoId = info.id || info.url;
+     super(
+       {
+         plugin,
+-        source: info.extractor,
++        source: info.extractor || info.ie_key || "youtube",
+         playFromSource: true,
+-        id: info.id,
+-        name: info.title || info.fulltitle,
+-        url: info.webpage_url || info.original_url,
++        id: videoId,
++        name: info.title || info.fulltitle || videoId,
++        url: info.webpage_url || info.original_url || (videoId ? `https://www.youtube.com/watch?v=${videoId}` : undefined),
+         isLive: info.is_live,
+         thumbnail: info.thumbnail || info.thumbnails?.[0]?.url,
+-        duration: info.is_live ? 0 : info.duration,
++        duration: info.is_live ? 0 : (info.duration || 0),
+         uploader: {
+           name: info.uploader,
+           url: info.uploader_url

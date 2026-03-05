@@ -1,0 +1,27 @@
+{
+  "name": "discord-akibot",
+  "version": "1.0.0",
+  "description": "",
+  "main": "src/index.js",
+  "scripts": {
+    "postinstall": "patch-package",
+    "start": "node src/index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@discordjs/opus": "^0.10.0",
+    "@discordjs/voice": "^0.19.0",
+    "@distube/youtube": "^1.0.4",
+    "@distube/yt-dlp": "^2.0.1",
+    "@noble/ciphers": "^2.1.1",
+    "@snazzah/davey": "^0.1.10",
+    "discord.js": "^14.25.1",
+    "distube": "^5.2.3",
+    "dotenv": "^17.3.1",
+    "patch-package": "^8.0.1",
+    "sodium-native": "^5.0.10"
+  }
+}
