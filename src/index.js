@@ -1,5 +1,18 @@
 require('dotenv').config();
 
+// Ensure @distube/yt-dlp uses system yt-dlp on non-Windows platforms
+if (process.platform !== 'win32') {
+  const { execFileSync } = require('child_process');
+  try {
+    const ytdlpPath = execFileSync('which', ['yt-dlp'], { encoding: 'utf8' }).trim();
+    const path = require('path');
+    process.env.YTDLP_DIR = process.env.YTDLP_DIR || path.dirname(ytdlpPath);
+    process.env.YTDLP_FILENAME = process.env.YTDLP_FILENAME || path.basename(ytdlpPath);
+  } catch {
+    console.warn('yt-dlp not found in PATH — @distube/yt-dlp will use its bundled binary');
+  }
+}
+
 const { Client, GatewayIntentBits, Collection } = require('discord.js');
 const { DisTube } = require('distube');
 const { YouTubePlugin } = require('@distube/youtube');
